@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서울·경기 행정동·법정동</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* 색상 시스템 */
+        :root {
+            --primary: #4F46E5;
+            --primary-soft-bg: #EEF2FF;
+            --accent: #22C55E;
+            --neutral-bg: #F9FAFB;
+            --neutral-card: #FFFFFF;
+            --border: #E5E7EB;
+            --border-input: #D1D5DB;
+            --text-main: #111827;
+            --text-sub: #6B7280;
+            --text-muted: #4B5563;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--neutral-bg);
+            padding: 24px;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        /* 상단 헤더 영역 */
+        .header-bar {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            padding: 24px 32px;
+            border-radius: 24px 24px 0 0;
+            color: white;
+            margin: -24px -24px 24px -24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content {
+            flex: 1;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .header-tabs-wrapper {
+            margin-left: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--neutral-card);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        /* 상단 탭 (세그먼트 컨트롤 스타일) */
+        .region-tabs {
+            display: inline-flex;
+            gap: 0;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 999px;
+            padding: 4px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 999px;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* 구 선택 영역 */
+        .select-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+            margin-bottom: 24px;
+        }
+
+        .select-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+
+        .district-select-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .district-select {
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid var(--border-input);
+            border-radius: 12px;
+            background: white;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 180px;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .district-select:hover {
+            border-color: var(--primary);
+        }
+
+        .district-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft-bg);
+        }
+
+        /* 전체 다운로드 버튼 (상단 가운데) */
+        .download-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .btn-download-all {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .btn-download-all:hover {
+            background: #4338CA;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        /* 이미지 그리드 */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 32px;
+            margin-bottom: 0;
+        }
+
+        .image-card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            background: var(--neutral-card);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .image-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 카드 헤더 (제목만) */
+        .card-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .btn-download-card {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--border-input);
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans KR', sans-serif;
+            white-space: nowrap;
+        }
+
+        .btn-download-card:hover {
+            background: var(--primary-soft-bg);
+            border-color: var(--primary);
+        }
+
+        .image-card img {
+            width: 100%;
+            border-radius: 8px;
+            display: block;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .container {
+                padding: 24px;
+                border-radius: 16px;
+            }
+
+            .header-bar {
+                margin: -16px -16px 24px -16px;
+                padding: 20px 24px;
+                border-radius: 16px 16px 0 0;
+            }
+
+            .image-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-bar">
+            <div class="header-content">
+                <div class="header-title">서울·경기 행정동·법정동 지도</div>
+                <div class="header-subtitle">행정구역 및 법정구역 지도를 확인하고 다운로드하세요</div>
+            </div>
+            <div class="header-tabs-wrapper">
+                <div class="region-tabs">
+                    <button class="tab-btn active" data-region="seoul" onclick="changeRegion('seoul')">서울특별시</button>
+                    <button class="tab-btn" data-region="gyeonggi" onclick="changeRegion('gyeonggi')">경기도</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="select-section">
+            <div class="select-label">구 선택</div>
+            <div class="district-select-wrapper">
+                <select class="district-select" id="district-select" onchange="changeDistrict()">
+                    <!-- 동적으로 채워짐 -->
+                </select>
+                <select class="district-select" id="sub-district-select" style="display: none;" onchange="changeSubDistrict()">
+                    <!-- 동적으로 채워짐 -->
+                </select>
+            </div>
+        </div>
+
+        <div class="download-section">
+            <button class="btn-download-card" onclick="downloadSingle('admin')">행정동 다운로드</button>
+            <button class="btn-download-all" onclick="downloadAll()">전체 다운로드</button>
+            <button class="btn-download-card" onclick="downloadSingle('legal')">법정동 다운로드</button>
+        </div>
+
+        <div class="image-grid" id="image-grid">
+            <div class="image-card" id="admin-card">
+                <div class="card-header">
+                    <h2 class="card-title" id="admin-title">행정동</h2>
+                </div>
+                <img id="admin-img" src="" alt="행정동">
+            </div>
+
+            <div class="image-card" id="legal-card">
+                <div class="card-header">
+                    <h2 class="card-title" id="legal-title">법정동</h2>
+                </div>
+                <img id="legal-img" src="" alt="법정동">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const seoulDistricts = [
+            '강남구', '강동구', '강북구', '강서구', '관악구',
+            '광진구', '구로구', '금천구', '노원구', '도봉구',
+            '동대문구', '동작구', '마포구', '서대문구', '서초구',
+            '성동구', '성북구', '송파구', '양천구', '영등포구',
+            '용산구', '은평구', '종로구', '중구', '중랑구'
+        ];
+
+        const gyeonggiCities = [
+            '고양시', '과천시', '광명시', '광주시', '구리시',
+            '군포시', '김포시', '남양주시', '동두천시', '부천시',
+            '성남시', '수원시', '시흥시', '안산시', '안성시',
+            '안양시', '양주시', '여주시', '오산시', '용인시',
+            '의왕시', '의정부시', '이천시', '파주시', '평택시',
+            '포천시', '하남시', '화성시'
+        ];
+
+        // 경기도 구 단위 데이터
+        const gyeonggiSubDistricts = {
+            '고양시': ['덕양구', '일산동구', '일산서구'],
+            '성남시': ['수정구', '중원구', '분당구'],
+            '수원시': ['장안구', '권선구', '팔달구', '영통구'],
+            '용인시': ['처인구', '기흥구', '수지구'],
+            '안양시': ['만안구', '동안구'],
+            '부천시': ['원미구', '소사구', '오정구']
+        };
+
+        let currentRegion = 'seoul';
+        let currentDistrict = '서대문구';
+        let currentSubDistrict = null;
+
+        function changeRegion(region) {
+            currentRegion = region;
+            
+            // 탭 활성화
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-region="${region}"]`).classList.add('active');
+            
+            // 드롭다운 업데이트
+            const select = document.getElementById('district-select');
+            select.innerHTML = '';
+            
+            const districts = region === 'seoul' ? seoulDistricts : gyeonggiCities;
+            
+            districts.forEach((district, idx) => {
+                const option = document.createElement('option');
+                option.value = district;
+                option.textContent = district;
+                if (idx === 0) option.selected = true;
+                select.appendChild(option);
+            });
+            
+            currentDistrict = districts[0];
+            currentSubDistrict = null;
+            changeDistrict();
+        }
+
+        function changeDistrict() {
+            const select = document.getElementById('district-select');
+            currentDistrict = select.value;
+            currentSubDistrict = null;
+            
+            // 경기도이고 구가 있는 시인 경우
+            if (currentRegion === 'gyeonggi' && gyeonggiSubDistricts[currentDistrict]) {
+                const subSelect = document.getElementById('sub-district-select');
+                subSelect.innerHTML = '';
+                subSelect.style.display = 'block';
+                
+                const subDistricts = gyeonggiSubDistricts[currentDistrict];
+                subDistricts.forEach((subDistrict, idx) => {
+                    const option = document.createElement('option');
+                    option.value = subDistrict;
+                    option.textContent = subDistrict;
+                    if (idx === 0) option.selected = true;
+                    subSelect.appendChild(option);
+                });
+                
+                currentSubDistrict = subDistricts[0];
+            } else {
+                document.getElementById('sub-district-select').style.display = 'none';
+            }
+            
+            updateImages();
+        }
+
+        function changeSubDistrict() {
+            const select = document.getElementById('sub-district-select');
+            currentSubDistrict = select.value;
+            updateImages();
+        }
+
+        function setImageWithFallback(img, folder, baseName, exts = ['.webp', '.png', '.jpg']) {
+            let index = 0;
+            let isAborted = false; // 무한 루프 방지 플래그
+
+            function cleanup() {
+                // 모든 이벤트 핸들러 제거
+                isAborted = true;
+                img.onerror = null;
+                img.onload = null;
+            }
+
+            function tryNext() {
+                if (isAborted) return; // 이미 중단된 경우 리턴
+                
+                if (index >= exts.length) {
+                    // 모든 확장자 시도 실패 시 정리 후 빈 이미지 설정
+                    cleanup();
+                    // 빈 1x1 투명 이미지 데이터 URI로 설정하여 에러 방지
+                    img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                    return;
+                }
+                img.src = `${folder}/${baseName}${exts[index]}`;
+            }
+
+            img.onload = () => {
+                // 성공 시 정리
+                cleanup();
+            };
+
+            img.onerror = () => {
+                if (isAborted) return; // 이미 중단된 경우 리턴
+                index++;
+                tryNext();
+            };
+
+            tryNext();
+        }
+
+        function updateImages() {
+            const folder = currentRegion === 'seoul' ? 'seoul_images' : 'gyeonggi_images';
+            let displayName = currentDistrict;
+            let imagePrefix = currentDistrict;
+
+            if (currentRegion === 'gyeonggi' && currentSubDistrict) {
+                displayName = `${currentDistrict} ${currentSubDistrict}`;
+                imagePrefix = `${currentDistrict}_${currentSubDistrict}`;
+            }
+
+            document.getElementById('admin-title').textContent = `${displayName} 행정동`;
+            document.getElementById('legal-title').textContent = `${displayName} 법정동`;
+
+            const adminImg = document.getElementById('admin-img');
+            const legalImg = document.getElementById('legal-img');
+
+            setImageWithFallback(adminImg, folder, `${imagePrefix}_행정동`);
+            setImageWithFallback(legalImg, folder, `${imagePrefix}_법정동`);
+        }
+
+        function downloadElementAsPng(element, filename) {
+            html2canvas(element, {
+                backgroundColor: '#ffffff',
+                scale: 2,
+                logging: false,
+                useCORS: true,
+                allowTaint: true
+            }).then(canvas => {
+                canvas.toBlob(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                }, 'image/png');
+            }).catch(error => {
+                console.error('캡처 실패:', error);
+                alert('이미지 캡처에 실패했습니다.');
+            });
+        }
+
+        function downloadSingle(type) {
+            const card = document.getElementById(type === 'admin' ? 'admin-card' : 'legal-card');
+            const title = document.getElementById(type === 'admin' ? 'admin-title' : 'legal-title').textContent;
+            downloadElementAsPng(card, `${title}.png`);
+        }
+
+        function downloadAll() {
+            const container = document.querySelector('.container');
+            const imageGrid = document.getElementById('image-grid');
+            
+            // 다운로드 파일명 생성
+            let filename = currentDistrict;
+            if (currentRegion === 'gyeonggi' && currentSubDistrict) {
+                filename = currentDistrict + '_' + currentSubDistrict;
+            }
+            filename += '_행정동_법정동.png';
+            
+            // html2canvas 옵션으로 특정 요소 제외
+            html2canvas(container, {
+                backgroundColor: '#ffffff',
+                scale: 2,
+                logging: false,
+                useCORS: true,
+                allowTaint: true,
+                ignoreElements: (element) => {
+                    // 헤더 바, 탭, 선택 섹션, 다운로드 버튼 섹션 제외
+                    return element.classList.contains('header-bar') ||
+                           element.classList.contains('region-tabs') ||
+                           element.classList.contains('select-section') ||
+                           element.classList.contains('download-section') ||
+                           element.closest('.header-bar') !== null ||
+                           element.closest('.region-tabs') !== null ||
+                           element.closest('.select-section') !== null ||
+                           element.closest('.download-section') !== null;
+                }
+            }).then(canvas => {
+                // 이미지 그리드만 잘라내기
+                const ctx = canvas.getContext('2d');
+                const imageGridRect = imageGrid.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+                
+                const x = imageGridRect.left - containerRect.left;
+                const y = imageGridRect.top - containerRect.top;
+                const width = imageGridRect.width;
+                const height = imageGridRect.height;
+                
+                const finalCanvas = document.createElement('canvas');
+                finalCanvas.width = width * 2; // scale 2 고려
+                finalCanvas.height = height * 2;
+                const finalCtx = finalCanvas.getContext('2d');
+                
+                finalCtx.drawImage(
+                    canvas,
+                    x * 2, y * 2, width * 2, height * 2,
+                    0, 0, width * 2, height * 2
+                );
+                
+                downloadElementAsPng(finalCanvas, filename);
+            }).catch(error => {
+                console.error('캡처 실패:', error);
+                alert('이미지 캡처에 실패했습니다.');
+            });
+        }
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            changeRegion('seoul');
+        });
+    </script>
+</body>
+</html>
+
